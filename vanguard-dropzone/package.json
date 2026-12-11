@@ -1,17 +1,17 @@
 {
-  "name": "vanguard-dropzone",
+  "name": "war-again",
   "version": "1.0.0",
-  "description": "Complete Offline 3D Battle Royale Shooting Game",
+  "private": true,
+  "description": "WAR AGAIN — Offline 3D Battle Royale",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "vite vanguard-dropzone",
+    "build": "vite build vanguard-dropzone",
     "preview": "vite preview",
     "start": "node server.mjs"
   },
   "dependencies": {
-    "three": "^0.170.0",
-    "@fal-ai/client": "^1.6.2"
+    "three": "^0.170.0"
   },
   "devDependencies": {
     "vite": "^6.0.0"
