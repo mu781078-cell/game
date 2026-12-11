@@ -104,6 +104,6 @@ function renderMatch(dt) {
   resize();
   renderer.render(scene,camera);
 }
-VD.GLBCCharacter={load,play:playClip,clips:()=>clips.map((c,i)=>({index:i,name:c.name||'Animation '+(i+1),duration:c.duration})),showAnimations:()=>setVisible(true),hideAnimations:()=>setVisible(false),renderMatch};
+VD.GLBCCharacter={load,play:playClip,isLoaded:()=>!!active,clips:()=>clips.map((c,i)=>({index:i,name:c.name||'Animation '+(i+1),duration:c.duration})),showAnimations:()=>setVisible(true),hideAnimations:()=>setVisible(false),renderMatch};
 window.addEventListener('resize',resize);
 load().then(()=>console.info('WAR AGAIN GLB character loaded:',clips.length,'animation clips')).catch(err=>console.warn('WAR AGAIN GLB not loaded; using built-in operator:',err));
