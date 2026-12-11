@@ -361,7 +361,7 @@
         if (c.deployState === 'plane' || c.vehicle) continue;
         if (!renderer.isSphereVisible(c.pos.x, c.pos.y + 1, c.pos.z, 3.2)) continue;
         if (pass === 'opaque' || pass === 'shadow') {
-          VD.drawCharacter3D(renderer, c, pass);
+          if (!(c === this.human && VD.GLBCCharacter?.isLoaded?.())) VD.drawCharacter3D(renderer, c, pass);
         }
       }
       if (this.mode !== 'tdm') {
