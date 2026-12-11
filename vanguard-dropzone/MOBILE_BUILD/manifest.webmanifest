@@ -1,7 +1,7 @@
 {
-  "name": "Vanguard Zero: Dropzone",
-  "short_name": "VanguardZero",
-  "description": "Offline 3D Battle Royale Shooting Game",
+  "name": "WAR AGAIN",
+  "short_name": "WAR AGAIN",
+  "description": "THE WAR NEVER ENDS — Offline 3D Battle Royale",
   "start_url": "./index.html",
   "display": "fullscreen",
   "orientation": "landscape",
