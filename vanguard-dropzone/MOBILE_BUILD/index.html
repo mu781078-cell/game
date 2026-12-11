@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#090d14" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <title>Vanguard Zero: Dropzone Mobile — Offline 3D Battle Royale</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- MAIN MENU -->
+  <div id="screen-menu" class="screen">
+    <div class="menu-panel">
+      <div class="game-logo">
+        <div class="sub">MOBILE BATTLE ROYALE</div>
+        <h1>VANGUARD ZERO:<br/>DROPZONE</h1>
+        <div class="tag">Original Offline 3D Mobile Combat</div>
+      </div>
+      <div class="menu-buttons">
+        <button id="btn-menu-play" class="btn primary">PLAY</button>
+        <button id="btn-menu-resume" class="btn hidden">RESUME INTERRUPTED MATCH</button>
+        <button id="btn-menu-modes" class="btn">GAME MODES</button>
+        <button id="btn-menu-settings" class="btn">SETTINGS</button>
+        <button id="btn-menu-controls" class="btn">CONTROLS</button>
+        <button id="btn-menu-exit" class="btn danger">EXIT</button>
+      </div>
+      <div class="offline-badge">● MOBILE BUILD — 100% OFFLINE READY</div>
+    </div>
+  </div>
+
+  <!-- LOBBY -->
+  <div id="screen-lobby" class="screen hidden">
+    <div class="lobby-left">
+      <div class="panel-card">
+        <h3>Select Game Mode</h3>
+        <div class="mode-grid">
+          <button class="mode-card active" data-mode="solo">
+            <strong>MODE 1: SOLO BATTLE ROYALE</strong>
+            <span>30–50 AI Opponents · Airplane Drop · Shrinking Safe Zone</span>
+          </button>
+          <button class="mode-card" data-mode="squad">
+            <strong>MODE 2: SQUAD BATTLE ROYALE (4 VS 4)</strong>
+            <span>You + 3 Smart AI Teammates vs 4 Red AI · Revives &amp; Squad Orders</span>
+          </button>
+          <button class="mode-card" data-mode="tdm">
+            <strong>MODE 3: TEAM DEATHMATCH (4 VS 4)</strong>
+            <span>Crossfire Depot Arena · Respawns · Loadouts · Score Target</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>Match Configuration</h3>
+        <div class="field-row">
+          <label>AI Difficulty</label>
+          <select id="sel-ai-diff">
+            <option value="beginner">Beginner</option>
+            <option value="normal">Normal</option>
+            <option value="advanced">Advanced</option>
+            <option value="expert">Expert</option>
+          </select>
+        </div>
+        <div id="cfg-solo-group" class="field-row">
+          <label>Bot Count: <strong id="lbl-bot-count">35</strong></label>
+          <input id="inp-bot-count" type="range" min="30" max="50" step="1" value="35" />
+        </div>
+        <div id="cfg-br-group" class="field-row">
+          <label>Loot Density</label>
+          <select id="sel-loot-density">
+            <option value="sparse">Sparse</option>
+            <option value="normal">Normal</option>
+            <option value="rich">Rich</option>
+          </select>
+        </div>
+        <div id="cfg-tdm-group" class="hidden">
+          <div class="field-row">
+            <label>TDM Loadout</label>
+            <select id="sel-tdm-loadout">
+              <option value="m4">M4-Tactical (5.56mm)</option>
+              <option value="vx47">VX-47 Rifle (7.62mm)</option>
+              <option value="scar">SCAR-V Heavy (5.56mm)</option>
+              <option value="mp5">MP5-Tac SMG (9mm)</option>
+              <option value="awm">AWM-98 Bolt Sniper</option>
+              <option value="m870">M870-Breach Shotgun</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label>Kill Target: <strong id="lbl-tdm-kills">30</strong></label>
+            <input id="inp-tdm-kills" type="range" min="15" max="60" step="5" value="30" />
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>Operator Customization (4 Male · 2 Female)</h3>
+        <div class="field-row">
+          <label>Callsign</label>
+          <input id="inp-callsign" type="text" maxlength="14" value="VANGUARD-01" />
+        </div>
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">Operator</div>
+        <div id="custom-operators" class="pill-row"></div>
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">Outfit</div>
+        <div id="custom-outfits" class="pill-row"></div>
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">Accent Color</div>
+        <div id="custom-colors" class="pill-row"></div>
+      </div>
+    </div>
+
+    <div class="lobby-right">
+      <div class="lobby-top-actions">
+        <button id="btn-lobby-settings" class="btn small">Settings</button>
+        <button id="btn-lobby-controls" class="btn small">Controls</button>
+        <button id="btn-lobby-back" class="btn small">Menu</button>
+      </div>
+      <div class="panel-card" style="width:100%;">
+        <h3>Career Stats</h3>
+        <div id="lobby-stats" class="stats-grid"></div>
+        <button id="btn-lobby-start" class="btn primary" style="width:100%;margin-top:14px;padding:15px;">DEPLOY TO MATCH</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="screen-hud" class="screen hidden">
+    <div id="damage-vignette"></div>
+    <div id="scope-overlay" class="hidden"></div>
+    <div id="crosshair"></div>
+    <div id="hitmarker" class="hidden"></div>
+
+    <div class="hud-top-left">
+      <div class="hud-quick-row interactive">
+        <button id="btn-hud-pause" class="hud-icon-btn" title="Pause [Esc]">
+          <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        </button>
+        <button id="btn-hud-inv" class="hud-icon-btn" title="Inventory [Tab]">
+          <svg viewBox="0 0 24 24"><path d="M7 8V6a5 5 0 0 1 10 0v2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2zm2 0h6V6a3 3 0 0 0-6 0v2z"/></svg>
+        </button>
+        <button id="btn-hud-heal" class="hud-icon-btn" title="Quick Heal [H]">
+          <svg viewBox="0 0 24 24"><path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/></svg>
+        </button>
+        <span id="hud-fps">60 FPS</span>
+      </div>
+      <div id="hud-teammates" class="hidden"></div>
+      <div id="hud-squad-btn-bar" class="hidden interactive">
+        <button class="btn small" data-squad-cmd="follow">Follow</button>
+        <button class="btn small" data-squad-cmd="hold">Hold</button>
+        <button class="btn small" data-squad-cmd="attack">Attack</button>
+        <button class="btn small" data-squad-cmd="defend">Defend</button>
+        <button class="btn small" data-squad-cmd="regroup">Regroup</button>
+      </div>
+      <div id="hud-killfeed"></div>
+    </div>
+
+    <div class="hud-top-center">
+      <div id="hud-compass">N 0°</div>
+      <div class="hud-counters">
+        <div id="hud-alive-box" class="hud-badge">ALIVE 36</div>
+        <div id="hud-kills" class="hud-badge">KILLS 0</div>
+      </div>
+      <div id="hud-zone-info">SAFE ZONE</div>
+    </div>
+
+    <div class="hud-top-right">
+      <div id="minimap-wrap" class="interactive" onclick="VD.UI.toggleMap()">
+        <canvas id="minimap-canvas" width="150" height="150"></canvas>
+        <button id="btn-hud-map" class="map-expand-tag" type="button">MAP</button>
+      </div>
+    </div>
+
+    <div id="hud-banner" class="hidden"></div>
+    <div id="hud-spectator" class="hidden"></div>
+    <div id="hud-prompt" class="hidden"></div>
+    <button id="btn-hud-jump" class="btn primary interactive hidden">JUMP NOW</button>
+
+    <div class="hud-bottom-center">
+      <div class="hud-status-top">
+        <div class="gear-strip">
+          <span id="hud-armor-text">ARM L0</span>
+          <span id="hud-helmet-text">HLM L0</span>
+        </div>
+        <div class="ammo-compact">
+          <span id="hud-weapon-name">M4-TAC</span>
+          <strong id="hud-ammo">30 / 90</strong>
+        </div>
+      </div>
+      <div class="hp-bar-outer">
+        <div id="hud-hp-fill"></div>
+        <div id="hud-hp-text">100 HP</div>
+      </div>
+      <div class="slot-strip interactive">
+        <div id="hud-slot-0" class="weapon-slot active">
+          <svg class="w-icon" viewBox="0 0 64 20"><path d="M4 9h36v3H28l-3 6h-5l2-6H12l-3 5H4V9zm40 0h16v2H44V9zm-18-3h10v3H26V6z"/></svg>
+          <span class="slot-name">-</span>
+        </div>
+        <div id="hud-slot-1" class="weapon-slot">
+          <svg class="w-icon" viewBox="0 0 64 20"><path d="M4 9h36v3H28l-3 6h-5l2-6H12l-3 5H4V9zm40 0h16v2H44V9zm-18-3h10v3H26V6z"/></svg>
+          <span class="slot-name">-</span>
+        </div>
+        <div id="hud-slot-2" class="weapon-slot">
+          <svg class="w-icon" viewBox="0 0 40 20"><path d="M8 5h22v5H18l-3 8H9l2-8H8V5z"/></svg>
+          <span class="slot-name">P19</span>
+        </div>
+        <div id="hud-slot-3" class="weapon-slot">
+          <svg class="w-icon" viewBox="0 0 40 20"><path d="M6 12l18-6 8-1-4 5-16 4-4 3-2-5z"/></svg>
+          <span class="slot-name">KNIFE</span>
+        </div>
+        <button id="hud-grenade-btn" class="weapon-slot grenade-slot" title="Cycle Frag/Smoke">
+          <svg class="w-icon" viewBox="0 0 24 24"><path d="M10 3h4v2h-4V3zm-1 4h6a4 4 0 0 1 4 4v5a5 5 0 0 1-10 0v-5a4 4 0 0 1 0-4z"/></svg>
+          <span id="hud-grenade-count">x0</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-controls" class="hidden">
+      <div id="touch-look-pad"></div>
+      <div id="touch-move-pad" data-tctrl="joystick">
+        <div class="joy-sprint-zone">SPRINT</div>
+        <div id="touch-move-knob"></div>
+      </div>
+      <button id="tbtn-sprint" class="tbtn-circle" data-tctrl="sprint" title="Sprint">
+        <svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="2"/><path d="M9 11l3-3 3 2 3-1v2l-3 1-2 3 3 3-1.5 1.5-3.5-3.5-3 3.5-1.5-1.5 3-3.5-1-2.5-2.5 1.5L7 11l2-0z"/></svg>
+      </button>
+      <button id="tbtn-fireLeft" class="tbtn-circle tbtn-fire" data-tctrl="fireLeft" title="Left Fire">
+        <svg viewBox="0 0 24 24"><path d="M12 2l3 6v10H9V8l3-6zm-3 18h6v2H9v-2z"/></svg>
+      </button>
+      <button id="tbtn-fire" class="tbtn-circle tbtn-fire tbtn-fire-main" data-tctrl="fire" title="Fire">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M12 7l2 4v5h-4v-5l2-4z"/></svg>
+      </button>
+      <button id="tbtn-aim" class="tbtn-circle" data-tctrl="aim" title="Aim">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.8"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      </button>
+      <button id="tbtn-scope" class="tbtn-circle" data-tctrl="scope" title="Scope">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+      </button>
+      <button id="tbtn-jump" class="tbtn-circle" data-tctrl="jump" title="Jump">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M7 9l5-2 5 2-1.5 2-2.5-1v4l3.5 4-1.8 1.2L12 15.5 9.3 19.2 7.5 18l3.5-4v-4l-2.5 1L7 9z"/></svg>
+      </button>
+      <button id="tbtn-crouch" class="tbtn-circle" data-tctrl="crouch" title="Crouch">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="2"/><path d="M10 9h4l2 4-3 2 2 5h-2.2l-2-4.2L8 19H6l2.5-6L10 9z"/></svg>
+      </button>
+      <button id="tbtn-prone" class="tbtn-circle" data-tctrl="prone" title="Prone">
+        <svg viewBox="0 0 24 24"><circle cx="18.5" cy="13" r="2"/><path d="M3 16.5h11l2-2.5 3.5 1.5-.8 1.8H3v-.8z"/></svg>
+      </button>
+      <button id="tbtn-reload" class="tbtn-circle" data-tctrl="reload" title="Reload">
+        <svg viewBox="0 0 24 24"><path d="M17.6 6.4A8 8 0 1 0 19.5 14h-2.2a6 6 0 1 1-1.3-6.1L14 10h6V4l-2.4 2.4z"/><rect x="10.5" y="9" width="3" height="6" rx="0.5"/></svg>
+      </button>
+      <button id="tbtn-grenade" class="tbtn-circle" data-tctrl="grenade" title="Grenade">
+        <svg viewBox="0 0 24 24"><path d="M10 3h4v2h-4V3zm-1 4h6a4 4 0 0 1 4 4v5a5 5 0 0 1-10 0v-5a4 4 0 0 1 0-4z"/></svg>
+        <span id="tbtn-grenade-badge" class="tbtn-badge">0</span>
+      </button>
+      <button id="tbtn-interact" class="tbtn-circle" data-tctrl="interact" title="Interact / Pickup">
+        <svg viewBox="0 0 24 24"><path d="M12 3l7 4v10l-7 4-7-4V7l7-4zm0 2.3L7.2 8 12 10.7 16.8 8 12 5.3zM7 9.8v6l4 2.3v-6L7 9.8zm10 0l-4 2.3v6l4-2.3v-6z"/></svg>
+      </button>
+    </div>
+
+    <div id="touch-editor-overlay" class="hidden">
+      <div class="touch-editor-bar">
+        <div class="editor-title">TOUCH LAYOUT CUSTOMIZER — DRAG BUTTONS TO MOVE</div>
+        <div class="editor-controls">
+          <span id="editor-selected-name">Selected: Fire</span>
+          <label>Size <input id="ed-scale" type="range" min="0.6" max="1.5" step="0.05" value="1" /></label>
+          <label>Opacity <input id="ed-opacity" type="range" min="0.25" max="1" step="0.05" value="0.85" /></label>
+          <label><input id="ed-enabled" type="checkbox" checked /> Enabled</label>
+          <button id="btn-ed-reset" class="btn small">Reset</button>
+          <button id="btn-ed-save" class="btn primary small">Save &amp; Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="screen-results" class="screen hidden">
+    <div class="res-card">
+      <div id="res-title" class="res-title win">VICTORY!</div>
+      <div id="res-stats" class="res-stats-grid"></div>
+      <div style="display:flex;gap:12px;">
+        <button id="btn-res-lobby" class="btn" style="flex:1;">RETURN TO LOBBY</button>
+        <button id="btn-res-again" class="btn primary" style="flex:1;">PLAY AGAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVENTORY MODAL -->
+  <div id="inventory-modal" class="modal-backdrop hidden">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h2>TACTICAL INVENTORY</h2>
+        <button id="btn-inv-close" class="btn small">Close [Tab]</button>
+      </div>
+      <div id="inv-weapons" class="inv-grid"></div>
+      <div class="hp-bar-outer" style="margin-bottom:6px;"><div id="inv-bag-fill" style="height:100%;background:#f59e0b;width:30%"></div></div>
+      <div id="inv-bag-text" style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Backpack</div>
+      <div id="inv-gear" class="gear-strip-modal"></div>
+      <h4 style="font-size:12px;color:#f59e0b;margin:10px 0 6px;">MEDICAL SUPPLIES (OR PRESS [H])</h4>
+      <div id="inv-meds"></div>
+      <h4 style="font-size:12px;color:#f59e0b;margin:12px 0 6px;">AMMUNITION RESERVE</h4>
+      <div id="inv-ammo" class="ammo-list"></div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN TACTICAL MAP -->
+  <div id="fullmap-modal" class="modal-backdrop hidden">
+    <div class="modal-card wide" style="width:620px;text-align:center;">
+      <div class="modal-header">
+        <h2>TACTICAL MAP (CLICK TO PLACE MARKER)</h2>
+        <div style="display:flex;gap:6px;">
+          <button id="btn-map-zoom-in" class="btn small">+</button>
+          <button id="btn-map-zoom-out" class="btn small">-</button>
+          <button id="btn-map-clear-marker" class="btn small">Clear Pin</button>
+          <button id="btn-map-close" class="btn small">Close [M]</button>
+        </div>
+      </div>
+      <canvas id="fullmap-canvas" width="560" height="560" style="border:2px solid rgba(255,255,255,0.25);border-radius:8px;cursor:crosshair;max-width:100%;max-height:70vh;"></canvas>
+    </div>
+  </div>
+
+  <!-- SQUAD COMMAND WHEEL -->
+  <div id="squad-wheel-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="width:360px;text-align:center;">
+      <div class="modal-header">
+        <h2>SQUAD COMMANDS [T]</h2>
+        <button id="btn-wheel-close" class="btn small">Close</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn primary" data-squad-cmd="follow">FOLLOW ME</button>
+        <button class="btn" data-squad-cmd="hold">HOLD POSITION</button>
+        <button class="btn" data-squad-cmd="attack">ATTACK ENEMIES</button>
+        <button class="btn" data-squad-cmd="defend">DEFEND PLAYER</button>
+        <button class="btn" data-squad-cmd="regroup">REGROUP ON ME</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>GAME SETTINGS</h2>
+        <button id="btn-settings-close" class="btn small">Done</button>
+      </div>
+      <div class="field-row"><label>Graphics Quality</label>
+        <select id="set-quality">
+          <option value="low">Low (Max FPS)</option>
+          <option value="mobile">Mobile Balanced</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="ultra">Ultra</option>
+        </select>
+      </div>
+      <div class="field-row"><label>Adaptive Resolution</label><input id="set-adaptive" type="checkbox" /></div>
+      <div class="field-row"><label>Time of Day</label>
+        <select id="set-time"><option value="day">Daylight</option><option value="sunset">Sunset</option><option value="night">Nighttime</option></select>
+      </div>
+      <div class="field-row"><label>Control Layout</label>
+        <select id="set-ctrl-mode">
+          <option value="auto">Auto-Detect (Touch / PC)</option>
+          <option value="mobile">Mobile Touchscreen</option>
+          <option value="desktop">Desktop Keyboard &amp; Mouse</option>
+        </select>
+      </div>
+      <div class="field-row"><label>Field of View</label><input id="set-fov" type="range" min="55" max="90" step="1" /></div>
+      <div class="field-row"><label>Touch Camera Sens</label><input id="set-touch-sens" type="range" min="0.3" max="2.5" step="0.05" /></div>
+      <div class="field-row"><label>Mouse Sensitivity</label><input id="set-sens" type="range" min="0.2" max="2.5" step="0.05" /></div>
+      <div class="field-row"><label>ADS Sensitivity</label><input id="set-ads-sens" type="range" min="0.2" max="1.5" step="0.05" /></div>
+      <div class="field-row"><label>Scope Sensitivity</label><input id="set-scope-sens" type="range" min="0.15" max="1.2" step="0.05" /></div>
+      <div class="field-row"><label>Aim Assist (Bots)</label><input id="set-aim-assist" type="checkbox" /></div>
+      <div class="field-row"><label>Music Volume</label><input id="set-music" type="range" min="0" max="1" step="0.05" /></div>
+      <div class="field-row"><label>SFX Volume</label><input id="set-sfx" type="range" min="0" max="1" step="0.05" /></div>
+      <div class="field-row"><label>Environment Volume</label><input id="set-env" type="range" min="0" max="1" step="0.05" /></div>
+      <div class="field-row"><label>Show FPS Counter</label><input id="set-fps" type="checkbox" /></div>
+      <button id="btn-customize-touch" class="btn primary" style="width:100%;margin-top:8px;">CUSTOMIZE TOUCH CONTROLS LAYOUT</button>
+    </div>
+  </div>
+
+  <!-- CONTROLS MODAL -->
+  <div id="controls-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>CONTROLS &amp; KEYBINDS</h2>
+        <div style="display:flex;gap:6px;">
+          <button id="btn-controls-reset" class="btn small">Reset Defaults</button>
+          <button id="btn-controls-close" class="btn small">Done</button>
+        </div>
+      </div>
+      <div id="controls-list"></div>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div id="pause-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="width:340px;text-align:center;">
+      <div class="modal-header"><h2>MATCH PAUSED</h2></div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button id="btn-pause-resume" class="btn primary">RESUME MATCH</button>
+        <button id="btn-pause-touch-edit" class="btn">CUSTOMIZE TOUCH LAYOUT</button>
+        <button id="btn-pause-settings" class="btn">SETTINGS</button>
+        <button id="btn-pause-controls" class="btn">CONTROLS</button>
+        <button id="btn-pause-lobby" class="btn danger">SAVE &amp; EXIT TO LOBBY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXIT CONFIRM -->
+  <div id="exit-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="width:360px;text-align:center;">
+      <div class="modal-header"><h2>EXIT GAME</h2></div>
+      <p style="font-size:13px;color:#cbd5e1;margin-bottom:16px;">All settings and career progress are saved locally offline. Leave to standby?</p>
+      <div style="display:flex;gap:10px;">
+        <button id="btn-exit-cancel" class="btn" style="flex:1;">Cancel</button>
+        <button id="btn-exit-confirm" class="btn danger" style="flex:1;">Exit</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="exit-overlay" class="modal-backdrop hidden" style="background:#05080f;">
+    <div class="modal-card" style="width:360px;text-align:center;">
+      <h2 style="color:#f59e0b;margin-bottom:10px;">VANGUARD ZERO STANDBY</h2>
+      <p style="font-size:13px;color:#94a3b8;margin-bottom:16px;">You may close the window or re-enter the game below.</p>
+      <button id="btn-exit-reenter" class="btn primary">RE-ENTER GAME</button>
+    </div>
+  </div>
+
+  <script src="src/core/math.js"></script>
+  <script src="src/core/save.js"></script>
+  <script src="src/core/input.js"></script>
+  <script src="src/audio/audio.js"></script>
+  <script src="src/engine/textures.js"></script>
+  <script src="src/engine/geometry.js"></script>
+  <script src="src/engine/renderer.js"></script>
+  <script src="src/world/terrain.js"></script>
+  <script src="src/world/physics.js"></script>
+  <script src="src/world/mapBuilder.js"></script>
+  <script src="src/weapons/weaponData.js"></script>
+  <script src="src/weapons/lootSystem.js"></script>
+  <script src="src/entities/characterModel.js"></script>
+  <script src="src/entities/combatant.js"></script>
+  <script src="src/entities/vehicles.js"></script>
+  <script src="src/entities/deployment.js"></script>
+  <script src="src/entities/playerController.js"></script>
+  <script src="src/ai/botBrain.js"></script>
+  <script src="src/modes/safeZone.js"></script>
+  <script src="src/modes/matchManager.js"></script>
+  <script src="src/ui/uiManager.js"></script>
+  <script src="src/game.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!localStorage.getItem('vanguard_zero_mobile_init')) {
+        VD.Save.data.settings.controlMode = 'mobile';
+        VD.Save.data.settings.mobileControls = true;
+        VD.Save.data.settings.graphicsQuality = 'mobile';
+        VD.Save.save();
+        localStorage.setItem('vanguard_zero_mobile_init', '1');
+      }
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      VD.Game.init();
+    });
+  </script>
+</body>
+</html>
