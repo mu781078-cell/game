@@ -239,3 +239,6 @@ input[type="range"] { width: 100%; accent-color: #f59e0b; }
 }
 
 @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+/* WAR AGAIN developer credit */
+.brand-credit{position:fixed;z-index:30;right:14px;bottom:10px;color:#fbbf24;font-size:10px;font-weight:900;letter-spacing:2px;text-shadow:0 2px 8px #000;pointer-events:none}
