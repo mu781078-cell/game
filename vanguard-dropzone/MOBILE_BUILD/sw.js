@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'vanguard-zero-mobile-v2';
+const CACHE_NAME = 'war-again-mobile-v1';
 const ASSETS = [
   './',
   './index.html',
