@@ -439,6 +439,7 @@
           this._renderVFX(r, pass);
         });
 
+        VD.GLBCCharacter?.renderMatch(dt);
         VD.UI.updateHUD();
       } else {
         // Menu / Lobby 3D Turntable Background
