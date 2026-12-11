@@ -5,10 +5,10 @@
   "description": "WAR AGAIN — Offline 3D Battle Royale",
   "type": "module",
   "scripts": {
-    "dev": "vite vanguard-dropzone",
+    "dev": "vite --host 0.0.0.0 vanguard-dropzone",
     "build": "vite build vanguard-dropzone",
     "preview": "vite preview",
-    "start": "node server.mjs"
+    "start": "vite --host 0.0.0.0 vanguard-dropzone"
   },
   "dependencies": {
     "three": "^0.170.0"
